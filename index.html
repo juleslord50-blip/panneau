@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panneau familial</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--a:#dff0ff;--b:#fdebf3;--carte:#fff;--texte:#1e2247}
+:root[data-theme="nuit"]{color-scheme:dark;--a:#111432;--b:#2a1c48;--carte:#232850;--texte:#f1f2ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:linear-gradient(150deg,var(--a),var(--b));color:var(--texte);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4vh;padding:20px;text-align:center}
+h1{margin:0;font-size:1.6rem;font-weight:500}
+#heure{font-size:clamp(3.5rem,15vw,10rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#date{font-size:clamp(1.3rem,3.5vw,2.2rem)}#date::first-letter{text-transform:uppercase}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;width:min(1000px,100%)}
+nav a,nav button{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 8px;border:0;border-radius:32px;background:var(--carte);color:var(--texte);font:800 1.25rem "Bricolage Grotesque",sans-serif;text-decoration:none;box-shadow:0 10px 28px #1e224722;cursor:pointer}
+nav span{width:84px;height:84px;border-radius:26px;background:var(--c);display:grid;place-items:center;font-size:2.8rem}
+nav>*:active{transform:scale(.95)}
+:focus-visible{outline:4px solid #f2a900;outline-offset:3px}
+dialog{border:0;border-radius:24px;padding:24px;width:min(420px,92vw);background:var(--carte);color:var(--texte);text-align:left}
+dialog::backdrop{background:#0007}
+dialog input,dialog select,dialog button{display:block;width:100%;font:inherit;padding:12px;margin:6px 0 16px;border-radius:12px;border:1px solid #8886}
+@media(max-width:700px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<h1 id="titre"></h1>
+<div><div id="heure"></div><div id="date"></div></div>
+<nav aria-label="Applications">
+  <a style="--c:#cfe0ff" href="intent://calendar.google.com/calendar/r#Intent;scheme=https;package=com.google.android.calendar;end"><span>📅</span>Agenda</a>
+  <a style="--c:#c9f0e3" href="intent://www.familywall.com/#Intent;scheme=https;package=com.familywall;end"><span>👨‍👩‍👧</span>FamilyWall</a>
+  <a style="--c:#ffe0c2" href="intent://home.google.com/#Intent;scheme=https;package=com.google.android.apps.chromecast.app;end"><span>🏠</span>Google Home</a>
+  <button style="--c:#e6dcff" id="ouvrir" type="button"><span>⚙️</span>Réglages</button>
+</nav>
+<dialog id="reglages">
+  <h2>Réglages</h2>
+  <form method="dialog">
+    <label>Titre de la page<input id="nom" maxlength="40"></label>
+    <label>Thème<select id="theme"><option value="jour">Clair</option><option value="nuit">Sombre</option></select></label>
+    <button>Fermer</button>
+  </form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+let r = { nom: "Bonjour la famille", theme: "jour" };
+try { Object.assign(r, JSON.parse(localStorage.getItem("accueil"))); } catch (e) {}
+function appliquer() { $("titre").textContent = r.nom; document.documentElement.dataset.theme = r.theme; }
+$("nom").value = r.nom; $("theme").value = r.theme; appliquer();
+$("nom").oninput = $("theme").onchange = () => {
+  r = { nom: $("nom").value, theme: $("theme").value }; appliquer();
+  try { localStorage.setItem("accueil", JSON.stringify(r)); } catch (e) {}
+};
+$("ouvrir").onclick = () => $("reglages").showModal();
+function horloge() {
+  const d = new Date();
+  $("heure").textContent = d.toLocaleTimeString("fr-FR");
+  $("date").textContent = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+horloge(); setInterval(horloge, 500);
+</script>
+</body>
+</html>
